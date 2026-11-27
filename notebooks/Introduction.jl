@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.0.3
+# v1.1.0
 
 using Markdown
 using InteractiveUtils
@@ -196,8 +196,8 @@ begin
     # and only then is anything built on it - a square 100 km^2 split 10 ways each way is 1 km
     # cells. Nothing here needs a CRS, because a uniform value is generated at whatever shape
     # it is handed.
-    side = sqrt(area_size)
-    area = StudyArea(extent = (side, side), cellsize = side / grid[1],
+    side_len = sqrt(area_size)
+    studyarea = StudyArea(extent = (side_len, side_len), cellsize = side_len / grid[1],
                      verbosity = :silent)
 
     # Each layer says what it *means* by naming a niche axis - never by its units or values.
@@ -205,7 +205,7 @@ begin
                                                 axis = Temperature),
                            supply = UniformSpec(totalW,
                                                 axis = Precipitation),
-                           area = area)
+                           area = studyarea)
 
     # Let's plot it to see what it looks like
     heatmap(ustrip.(°C, temp_env.regime.matrix), clim = (5, 35),
@@ -237,7 +237,7 @@ begin
                                                  IncrementBy(temp_change_rate)),
                                 supply = UniformSpec(totalW,
                                                      axis = Precipitation),
-                                area = area)
+                                area = studyarea)
 
     # Let's plot it to see what it looks like now
     heatmap(ustrip.(°C, temp_grad_env.regime.matrix'), clim = (5, 35),
@@ -260,7 +260,7 @@ begin
                                                  IncrementBy(temp_change_rate)),
                                 supply = UniformSpec(totalW,
                                                      axis = Precipitation),
-                                area = area)
+                                area = studyarea)
 
     # Let's plot it to see what it looks like now
     heatmap(ustrip.(°C, temp_peak_env.regime.matrix'), clim = (5, 35),
@@ -320,10 +320,10 @@ begin
 
     # Let's combine these pieces of information together so that each species has a 
     # Gaussian curve representing their match to the current temperature
-    tolerance = NicheTolerance(Temperature, Normal, optima, niche_width)
+    tol = NicheTolerance(Temperature, Normal, optima, niche_width)
 
     # Okay, now we are ready for our species list!
-    species_list = SpeciesList(numSpp, tolerance, water_vec, move, parameters)
+    species_list = SpeciesList(numSpp, tol, water_vec, move, parameters)
 end
 
 # ╔═╡ 8e33c75b-d128-4b25-9b2b-5cff452c3a4e

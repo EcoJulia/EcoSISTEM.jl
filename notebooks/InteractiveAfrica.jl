@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.0.3
+# v1.1.0
 
 using Markdown
 using InteractiveUtils
@@ -149,8 +149,7 @@ begin
     #
     # Mean abundance per cell, masked to the active area - the same shape the section below uses,
     # and one that reads the `(y, x)` grid the right way round.
-    mean_abuns = reshape(mean(eco.abundances.matrix, dims = 1)[1, :], grd)
-    mean_abuns = Float64.(mean_abuns)
+    mean_abuns = Float64.(reshape(mean(eco.abundances.matrix, dims = 1)[1, :], grd))
     mean_abuns[.!active] .= NaN
     heatmap(mean_abuns, title = "Mean abundance per cell", grid = false,
             background_color = :lightblue)
@@ -230,7 +229,7 @@ begin
     # reprojected onto it, and the resource a flat solar supply.
     abenv_new = GridHabitat(regime = regime_new, supply = supply_new,
                             area = studyarea_new,
-                            topology = Torus())
+                            topology = Island())
 
     # Set nichefit between species and environment (gaussian)
     rel_new = NicheSuitability{Temperature, typeof(1.0K)}()
@@ -255,10 +254,10 @@ begin
     @time simulate!(RecordAbundance(abuns_new), eco_new, times_new,
                     timestep_new, every = EveryInterval(record_interval_new))
 
-    mean_abuns = reshape(mean(eco_new.abundances.matrix, dims = 1)[1, :],
+    mean_abuns_new = reshape(mean(eco_new.abundances.matrix, dims = 1)[1, :],
                          grd_new)
-    mean_abuns[.!eco_new.habitat.active] .= NaN
-    heatmap(mean_abuns)
+    mean_abuns_new[.!eco_new.habitat.active] .= NaN
+    heatmap(mean_abuns_new)
 end
 
 # ╔═╡ 5b7c2e9a-3d41-4f6e-9a8b-2c1d0e7f6a53
